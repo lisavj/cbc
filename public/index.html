@@ -1,4 +1,4 @@
-<!-- FRONTEND VERSION: v153 — bump this comment + the <footer> tag below every time this file changes,
+<!-- FRONTEND VERSION: v154 — bump this comment + the <footer> tag below every time this file changes,
      so it's easy to eyeball which version is actually live at the bottom of the deployed page vs.
      what's been sent here. Started 09/18/2026 after the Checklist-dropdown-order fix went un-pushed
      and the live site kept showing a stale layout with no way to tell at a glance.
@@ -369,7 +369,8 @@
      v78: also the other TP method's TP1/TP2 ("TP1 ATR"/"TP2 ATR" or "TP1 Piv"/"TP2 Piv"; Pine v8.62) as darker green info rows; TP rows sorted by distance from Entry. Pivot column shows e.g. "1.5 ATR".
      v77: setup table shows the other SL method's SL1/SL2 ("SL1 ATR"/"SL2 ATR", or "SL1 Piv"/"SL2 Piv" when ATR is active; Pine v8.61) as darker info rows; all stop rows sorted by distance from Entry.
      v76: status row label is just "HTF flip candle" (no "(15m)").
-     v153 (11/12/2026): Trade Setup box "Charts ▾" picker lists the charts in TWO columns (grid inside #sbPickPanel .sbp-grid),
+     v154: Chart tab click reloads the bars and jumps to the latest candle (was: kept the old scroll position).
+    v153 (11/12/2026): Trade Setup box "Charts ▾" picker lists the charts in TWO columns (grid inside #sbPickPanel .sbp-grid),
        smaller font / tighter rows, same panel width (260 px) -- much shorter on the phone. "All charts" row and the note span both columns.
      v152 (11/06/2026): Imports panel "Remove off-grid candles…" (server v12): removes candles not on the feed's own time grid,
        e.g. 5m candles imported into a 3m feed; undoable like an import.
@@ -2596,7 +2597,7 @@
   </div>
 </main>
 
-<footer>tv-webhook-dashboard · v153</footer>
+<footer>tv-webhook-dashboard · v154</footer>
 
 <div id="setupListModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(2,6,23,.8);overflow:auto;">
   <div style="max-width:1240px;margin:30px auto;background:var(--panel,#0f172a);border:1px solid var(--panel-border,#334155);border-radius:10px;padding:12px 14px;color:#e2e8f0;">
@@ -3057,7 +3058,11 @@
     if (isBot) botOnShow();
   }
   tabAlertsBtn.addEventListener('click', () => setView('alerts'));
-  tabChartBtn.addEventListener('click', () => setView('chart'));
+  // v154: Chart tab click -> reload the bars and jump to the latest candle (not where the view was left)
+  tabChartBtn.addEventListener('click', () => {
+    setView('chart');
+    if (chStarted) chLoadBars();
+  });
   const tabBotBtn = document.getElementById('tabBotBtn');
   tabBotBtn.addEventListener('click', () => setView('bot'));
   tabFaqBtn.addEventListener('click', () => setView('faq'));
